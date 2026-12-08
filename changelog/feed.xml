@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Stocklab Inventory API changelog (fictional)</title><link>changelog/</link><description>API changes</description>
+<item><title>3.2.0</title><pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate><description>New query param below_threshold in GET /api/v3/warehouses/{warehouse_id}/stock.</description></item>
+<item><title>3.1.0</title><pubDate>Sat, 10 Oct 2026 12:00:00 GMT</pubDate><description>Stock movements now support type=transfer.</description></item>
+</channel></rss>
