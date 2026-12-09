@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suppliers - Stocklab Inventory API</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Stocklab changelog" href="../../changelog/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span class="brand-name">Stocklab</span><span class="brand-sub">Inventory API</span></a>
+  <span class="version-pill">v3</span>
+  <nav class="topnav" aria-label="Top">
+    <a href="../../index.html">Docs</a>
+    <a href="../../changelog/">Changelog</a>
+    <a class="menu-link" href="#sidebar">Menu</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav aria-label="Documentation">
+<p class="nav-group">Getting started</p><ul>
+<li><a href="../../index.html#introduction">Introduction</a></li>
+<li><a href="../../index.html#authentication">Authentication</a></li>
+<li><a href="../../index.html#pagination">Pagination</a></li>
+<li><a href="../../index.html#errors">Errors</a></li>
+<li><a href="../../index.html#rate-limits">Rate limits</a></li>
+<li><a href="../../index.html#versioning">Versioning</a></li>
+<li><a href="../../changelog/">Changelog</a></li></ul>
+<p class="nav-group">Catalog</p><ul>
+<li><a href="../../docs/products/">Products</a></li>
+<li><a href="../../docs/categories/">Categories</a></li>
+</ul>
+<p class="nav-group">Locations</p><ul>
+<li><a href="../../docs/warehouses/">Warehouses</a></li>
+</ul>
+<p class="nav-group">Stock</p><ul>
+<li><a href="../../docs/stock-movements/">Stock movements</a></li>
+<li><a href="../../docs/inventory-counts/">Inventory counts</a></li>
+</ul>
+<p class="nav-group">Procurement</p><ul>
+<li><a class="active" href="../../docs/suppliers/">Suppliers</a><ul class="nav-endpoints">
+<li><a href="#create-supplier"><span class="dot dot-post">POST</span>Create a supplier</a></li>
+<li><a href="#list-suppliers"><span class="dot dot-get">GET</span>List suppliers</a></li>
+<li><a href="#retrieve-supplier"><span class="dot dot-get">GET</span>Retrieve a supplier</a></li>
+<li><a href="#update-supplier"><span class="dot dot-patch">PATCH</span>Update a supplier</a></li>
+<li><a href="#delete-supplier"><span class="dot dot-delete">DELETE</span>Delete a supplier</a></li>
+</ul></li>
+<li><a href="../../docs/purchase-orders/">Purchase orders</a></li>
+</ul>
+<p class="nav-group">Integrations</p><ul>
+<li><a href="../../docs/webhooks/">Webhooks</a></li>
+</ul>
+</nav></aside>
+<main class="content">
+<div class="page-head">
+<p class="eyebrow">Procurement</p>
+<h1>Suppliers</h1>
+<p class="lead">Vendors you buy from, with lead times. All endpoints are relative to <code>https://stocklab.example/api/v3</code> and require a bearer token (see <a href="../../index.html#authentication">Authentication</a>).</p>
+</div>
+<div class="summary-box"><p class="summary-title">Endpoints</p><ul class="endpoint-list">
+<li><a href="#create-supplier"><span class="method method-post">POST</span> <code>/api/v3/suppliers</code></a></li>
+<li><a href="#list-suppliers"><span class="method method-get">GET</span> <code>/api/v3/suppliers</code></a></li>
+<li><a href="#retrieve-supplier"><span class="method method-get">GET</span> <code>/api/v3/suppliers/{supplier_id}</code></a></li>
+<li><a href="#update-supplier"><span class="method method-patch">PATCH</span> <code>/api/v3/suppliers/{supplier_id}</code></a></li>
+<li><a href="#delete-supplier"><span class="method method-delete">DELETE</span> <code>/api/v3/suppliers/{supplier_id}</code></a></li>
+</ul></div>
+<section class="endpoint" id="create-supplier">
+<h2 class="ep-title"><a class="anchor" href="#create-supplier">Create a supplier</a></h2>
+<p class="ep-sig"><span class="method method-post">POST</span> <code class="ep-path">/api/v3/suppliers</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Creates a supplier that you can raise purchase orders against.</p>
+
+
+
+<h4>Body parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">name</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Supplier name.</td></tr>
+<tr><td><code class="pname">email</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Contact email for purchase orders.</td></tr>
+<tr><td><code class="pname">lead_time_days</code></td><td class="ptype">integer</td><td><span class="opt">optional</span></td><td>Typical days from order to delivery. Used to suggest reorder dates.</td></tr>
+</tbody></table></div>
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">400</span></td><td><code>invalid_request</code> — malformed JSON or an invalid parameter value.</td></tr>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">422</span></td><td><code>validation_failed</code> — <code>name</code> or <code>email</code> is missing or <code>email</code> is invalid.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X POST &quot;https://stocklab.example/api/v3/suppliers&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;name&quot;: &quot;Ferrovia Fasteners&quot;,
+    &quot;email&quot;: &quot;orders@ferrovia-fasteners.example&quot;,
+    &quot;lead_time_days&quot;: 7
+  }&#x27;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">201 Created</span></div><pre><code>{
+  &quot;id&quot;: &quot;sup_7Hq2&quot;,
+  &quot;name&quot;: &quot;Ferrovia Fasteners&quot;,
+  &quot;email&quot;: &quot;orders@ferrovia-fasteners.example&quot;,
+  &quot;lead_time_days&quot;: 7,
+  &quot;created_at&quot;: &quot;2026-11-20T12:00:00Z&quot;
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="list-suppliers">
+<h2 class="ep-title"><a class="anchor" href="#list-suppliers">List suppliers</a></h2>
+<p class="ep-sig"><span class="method method-get">GET</span> <code class="ep-path">/api/v3/suppliers</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Lists suppliers using cursor pagination. Follow <code>next_cursor</code> until <code>has_more</code> is <code>false</code>.</p>
+
+
+<h4>Query parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">limit</code></td><td class="ptype">integer</td><td><span class="opt">optional</span></td><td>Number of items to return, 1–100. Default <code>25</code>.</td></tr>
+<tr><td><code class="pname">starting_after</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Cursor: the <code>next_cursor</code> value from the previous page.</td></tr>
+<tr><td><code class="pname">q</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Search by name or email.</td></tr>
+</tbody></table></div>
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">400</span></td><td><code>invalid_request</code> — malformed JSON or an invalid parameter value.</td></tr>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">429</span></td><td><code>rate_limited</code> — too many requests; retry after <code>Retry-After</code> seconds.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl &quot;https://stocklab.example/api/v3/suppliers?limit=2&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;sup_7Hq2&quot;,
+      &quot;name&quot;: &quot;Ferrovia Fasteners&quot;,
+      &quot;email&quot;: &quot;orders@ferrovia-fasteners.example&quot;,
+      &quot;lead_time_days&quot;: 7
+    }
+  ],
+  &quot;has_more&quot;: true,
+  &quot;next_cursor&quot;: &quot;sup_7Hq2&quot;
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="retrieve-supplier">
+<h2 class="ep-title"><a class="anchor" href="#retrieve-supplier">Retrieve a supplier</a></h2>
+<p class="ep-sig"><span class="method method-get">GET</span> <code class="ep-path">/api/v3/suppliers/{supplier_id}</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Retrieves a supplier.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">supplier_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Supplier identifier, e.g. <code>sup_7Hq2</code>.</td></tr>
+</tbody></table></div>
+
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no supplier with that identifier.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl &quot;https://stocklab.example/api/v3/suppliers/sup_7Hq2&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;sup_7Hq2&quot;,
+  &quot;name&quot;: &quot;Ferrovia Fasteners&quot;,
+  &quot;email&quot;: &quot;orders@ferrovia-fasteners.example&quot;,
+  &quot;lead_time_days&quot;: 7,
+  &quot;created_at&quot;: &quot;2026-11-20T12:00:00Z&quot;
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="update-supplier">
+<h2 class="ep-title"><a class="anchor" href="#update-supplier">Update a supplier</a></h2>
+<p class="ep-sig"><span class="method method-patch">PATCH</span> <code class="ep-path">/api/v3/suppliers/{supplier_id}</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Updates the fields present in the request body.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">supplier_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Supplier identifier, e.g. <code>sup_7Hq2</code>.</td></tr>
+</tbody></table></div>
+
+<h4>Body parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">name</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Supplier name.</td></tr>
+<tr><td><code class="pname">email</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Contact email.</td></tr>
+<tr><td><code class="pname">lead_time_days</code></td><td class="ptype">integer</td><td><span class="opt">optional</span></td><td>Typical lead time in days.</td></tr>
+</tbody></table></div>
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">400</span></td><td><code>invalid_request</code> — malformed JSON or an invalid parameter value.</td></tr>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no supplier with that identifier.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X PATCH &quot;https://stocklab.example/api/v3/suppliers/sup_7Hq2&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;lead_time_days&quot;: 10
+  }&#x27;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;sup_7Hq2&quot;,
+  &quot;name&quot;: &quot;Ferrovia Fasteners&quot;,
+  &quot;email&quot;: &quot;orders@ferrovia-fasteners.example&quot;,
+  &quot;lead_time_days&quot;: 10
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="delete-supplier">
+<h2 class="ep-title"><a class="anchor" href="#delete-supplier">Delete a supplier</a></h2>
+<p class="ep-sig"><span class="method method-delete">DELETE</span> <code class="ep-path">/api/v3/suppliers/{supplier_id}</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Deletes a supplier. Suppliers with open purchase orders cannot be deleted.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">supplier_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Supplier identifier, e.g. <code>sup_7Hq2</code>.</td></tr>
+</tbody></table></div>
+
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no supplier with that identifier.</td></tr>
+<tr><td><span class="status s4">409</span></td><td><code>conflict</code> — the supplier has open purchase orders.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X DELETE &quot;https://stocklab.example/api/v3/suppliers/sup_7Hq2&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;sup_7Hq2&quot;,
+  &quot;deleted&quot;: true
+}</code></pre></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><p>Documentación ficticia creada para pruebas de QA de IonMind Sentinel. No corresponde a ningún servicio real.</p></div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

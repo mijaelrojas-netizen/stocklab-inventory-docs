@@ -1,6 +1,156 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Stocklab Inventory API</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:24px;line-height:1.55;color:#1f2328}nav{padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:18px}nav a{margin-right:14px}code{background:#f3f3f3;padding:1px 5px;border-radius:4px}pre{background:#f6f8fa;padding:12px;overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px;text-align:left}footer{margin-top:40px;font-size:12px;color:#777;border-top:1px solid #ddd;padding-top:10px}</style></head><body>
-<nav><a href="index.html">Home</a><a href="docs/products/">Products</a><a href="docs/warehouses/">Warehouses</a><a href="docs/stock-movements/">Stock movements</a><a href="changelog/">Changelog</a></nav>
-<h1>Stocklab Inventory API</h1><p>Manage products, warehouses and stock levels. Base URL: <code>https://stocklab.example/api/v3</code>. OAuth 2.0 client credentials; send <code>Authorization: Bearer &lt;access_token&gt;</code>. Get a token with <code>POST /oauth/token</code>.</p><p>Guides: <a href="docs/products/">Products</a> · <a href="docs/warehouses/">Warehouses</a> · <a href="docs/stock-movements/">Stock movements</a> · <a href="changelog/">Changelog</a> (<a href="changelog/feed.xml">RSS</a>)</p>
-<footer>Documentación ficticia creada para pruebas de QA de IonMind Sentinel. No corresponde a ningún servicio real.</footer>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stocklab Inventory API</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Stocklab changelog" href="changelog/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span class="brand-name">Stocklab</span><span class="brand-sub">Inventory API</span></a>
+  <span class="version-pill">v3</span>
+  <nav class="topnav" aria-label="Top">
+    <a href="index.html">Docs</a>
+    <a href="changelog/">Changelog</a>
+    <a class="menu-link" href="#sidebar">Menu</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav aria-label="Documentation">
+<p class="nav-group">Getting started</p><ul>
+<li><a href="index.html#introduction">Introduction</a></li>
+<li><a href="index.html#authentication">Authentication</a></li>
+<li><a href="index.html#pagination">Pagination</a></li>
+<li><a href="index.html#errors">Errors</a></li>
+<li><a href="index.html#rate-limits">Rate limits</a></li>
+<li><a href="index.html#versioning">Versioning</a></li>
+<li><a href="changelog/">Changelog</a></li></ul>
+<p class="nav-group">Catalog</p><ul>
+<li><a href="docs/products/">Products</a></li>
+<li><a href="docs/categories/">Categories</a></li>
+</ul>
+<p class="nav-group">Locations</p><ul>
+<li><a href="docs/warehouses/">Warehouses</a></li>
+</ul>
+<p class="nav-group">Stock</p><ul>
+<li><a href="docs/stock-movements/">Stock movements</a></li>
+<li><a href="docs/inventory-counts/">Inventory counts</a></li>
+</ul>
+<p class="nav-group">Procurement</p><ul>
+<li><a href="docs/suppliers/">Suppliers</a></li>
+<li><a href="docs/purchase-orders/">Purchase orders</a></li>
+</ul>
+<p class="nav-group">Integrations</p><ul>
+<li><a href="docs/webhooks/">Webhooks</a></li>
+</ul>
+</nav></aside>
+<main class="content">
+<div class="hero">
+<p class="eyebrow">Stocklab Inventory API · v3</p>
+<h1>Stocklab Inventory API</h1>
+<p class="lead">Manage products, warehouses and stock levels. Track every unit from purchase order to shelf, run cycle counts and get notified when stock runs low — all through a predictable REST API with JSON responses.</p>
+<div class="hero-actions"><a class="btn btn-primary" href="#authentication">Get started</a><a class="btn" href="changelog/">Changelog</a><a class="btn" href="changelog/feed.xml">RSS</a></div>
+</div>
+
+<section class="doc-section" id="introduction">
+<h2><a class="anchor" href="#introduction">Introduction</a></h2>
+<p>The API is organized around resources. It accepts JSON request bodies, returns JSON responses and uses standard HTTP methods and status codes. There are 35 endpoints across 8 resources.</p>
+<div class="kv" id="base-url"><span class="kv-label">Base URL</span><code>https://stocklab.example/api/v3</code></div>
+</section>
+
+<section class="doc-section" id="authentication">
+<h2><a class="anchor" href="#authentication">Authentication</a></h2>
+<p>Stocklab uses <strong>OAuth 2.0 client credentials</strong>. Exchange your client ID and secret for an access token with <code>POST /oauth/token</code>, then send it on every request as <code>Authorization: Bearer &lt;access_token&gt;</code>. Tokens expire after one hour; request a new one when you receive <code>401</code>.</p>
+<p class="ep-sig"><span class="method method-post">POST</span> <code class="ep-path">/oauth/token</code></p>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code class="pname">grant_type</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Always <code>client_credentials</code>.</td></tr>
+<tr><td><code class="pname">client_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Your API client ID.</td></tr>
+<tr><td><code class="pname">client_secret</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Your API client secret. Keep it server-side.</td></tr>
+<tr><td><code class="pname">scope</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Space-separated: <code>inventory:read</code>, <code>inventory:write</code>, <code>procurement:write</code>, <code>webhooks:manage</code>.</td></tr>
+</tbody></table></div>
+<div class="code-pair">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X POST &quot;https://stocklab.example/oauth/token&quot; \
+  -H &quot;Content-Type: application/x-www-form-urlencoded&quot; \
+  -d &quot;grant_type=client_credentials&quot; \
+  -d &quot;client_id=$STOCKLAB_CLIENT_ID&quot; \
+  -d &quot;client_secret=$STOCKLAB_CLIENT_SECRET&quot; \
+  -d &quot;scope=inventory:read inventory:write&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;access_token&quot;: &quot;sl_at_9b1e…&quot;,
+  &quot;token_type&quot;: &quot;Bearer&quot;,
+  &quot;expires_in&quot;: 3600,
+  &quot;scope&quot;: &quot;inventory:read inventory:write&quot;
+}</code></pre></div>
+</div>
+</section>
+
+<section class="doc-section" id="pagination">
+<h2><a class="anchor" href="#pagination">Pagination</a></h2>
+<p>Most list endpoints use <strong>cursor pagination</strong>: pass <code>limit</code> (1–100, default 25) and, for the next page, <code>starting_after</code> set to the <code>next_cursor</code> of the previous response. Stop when <code>has_more</code> is <code>false</code>.</p>
+<p><code>GET /api/v3/products</code> uses page-number pagination with <code>page</code> and <code>per_page</code> and returns <code>total</code>.</p>
+<div class="code-block narrow"><div class="code-title"><span>Cursor page</span><span class="lang">json</span></div><pre><code>{
+  &quot;data&quot;: [
+    &quot;…&quot;
+  ],
+  &quot;has_more&quot;: true,
+  &quot;next_cursor&quot;: &quot;sup_7Hq2&quot;
+}</code></pre></div>
+</section>
+
+<section class="doc-section" id="errors">
+<h2><a class="anchor" href="#errors">Errors</a></h2>
+<p>Errors return a non-2xx status and a JSON body with an <code>error</code> object. <code>type</code> is stable and safe to branch on; <code>message</code> is for humans; <code>param</code> names the offending field when there is one.</p>
+<div class="code-block narrow"><div class="code-title"><span>Error body</span><span class="lang">422 Unprocessable Entity</span></div><pre><code>{
+  &quot;error&quot;: {
+    &quot;type&quot;: &quot;invalid_request&quot;,
+    &quot;code&quot;: &quot;parameter_invalid&quot;,
+    &quot;message&quot;: &quot;quantity must be greater than 0&quot;,
+    &quot;param&quot;: &quot;quantity&quot;
+  }
+}</code></pre></div>
+<div class="table-wrap"><table class="params"><thead><tr><th>Status</th><th>Name</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="status s200">200</span></td><td>OK</td><td>The request succeeded.</td></tr>
+<tr><td><span class="status s201">201</span></td><td>Created</td><td>A resource was created.</td></tr>
+<tr><td><span class="status s400">400</span></td><td>Bad Request</td><td>Malformed JSON or invalid parameter.</td></tr>
+<tr><td><span class="status s401">401</span></td><td>Unauthorized</td><td>Missing or invalid access token.</td></tr>
+<tr><td><span class="status s403">403</span></td><td>Forbidden</td><td>The token lacks the required scope.</td></tr>
+<tr><td><span class="status s404">404</span></td><td>Not Found</td><td>The resource does not exist.</td></tr>
+<tr><td><span class="status s409">409</span></td><td>Conflict</td><td>The request conflicts with the current state (duplicate SKU, insufficient stock…).</td></tr>
+<tr><td><span class="status s422">422</span></td><td>Unprocessable Entity</td><td>The body is valid JSON but fails validation.</td></tr>
+<tr><td><span class="status s429">429</span></td><td>Too Many Requests</td><td>Rate limit exceeded.</td></tr>
+<tr><td><span class="status s500">500</span></td><td>Internal Server Error</td><td>Something went wrong on our side. Safe to retry idempotent requests.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="doc-section" id="rate-limits">
+<h2><a class="anchor" href="#rate-limits">Rate limits</a></h2>
+<p>Each client may make <strong>100 requests per second</strong> with bursts up to 200, and <strong>10,000 requests per hour</strong> on write endpoints. Every response reports your budget in <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> and <code>RateLimit-Reset</code>. When you exceed it you get <code>429</code> with a <code>Retry-After</code> header in seconds.</p>
+</section>
+
+<section class="doc-section" id="versioning">
+<h2><a class="anchor" href="#versioning">Versioning</a></h2>
+<p>The major version is part of the path (<code>/api/v3</code>). Additive changes — new endpoints, new optional parameters, new response fields — ship without a new major version, so your client should ignore unknown fields. Breaking changes are announced in the <a href="changelog/">changelog</a> (<a href="changelog/feed.xml">RSS</a>) before they take effect.</p>
+</section>
+
+<section class="doc-section" id="resources">
+<h2><a class="anchor" href="#resources">API reference</a></h2>
+<div class="cards">
+<a class="card" href="docs/products/"><span class="card-group">Catalog</span><span class="card-title">Products</span><span class="card-text">Create, update and archive SKUs and their variants.</span><span class="card-count">8 endpoints →</span></a>
+<a class="card" href="docs/categories/"><span class="card-group">Catalog</span><span class="card-title">Categories</span><span class="card-text">Organize products into a hierarchy of categories.</span><span class="card-count">3 endpoints →</span></a>
+<a class="card" href="docs/warehouses/"><span class="card-group">Locations</span><span class="card-title">Warehouses</span><span class="card-text">Sites, zones, bins and stock levels per warehouse.</span><span class="card-count">5 endpoints →</span></a>
+<a class="card" href="docs/stock-movements/"><span class="card-group">Stock</span><span class="card-title">Stock movements</span><span class="card-text">Inbound, outbound and transfer movements, plus adjustments.</span><span class="card-count">4 endpoints →</span></a>
+<a class="card" href="docs/inventory-counts/"><span class="card-group">Stock</span><span class="card-title">Inventory counts</span><span class="card-text">Cycle counts that reconcile physical and system stock.</span><span class="card-count">3 endpoints →</span></a>
+<a class="card" href="docs/suppliers/"><span class="card-group">Procurement</span><span class="card-title">Suppliers</span><span class="card-text">Vendors you buy from, with lead times.</span><span class="card-count">5 endpoints →</span></a>
+<a class="card" href="docs/purchase-orders/"><span class="card-group">Procurement</span><span class="card-title">Purchase orders</span><span class="card-text">Order from suppliers, receive goods, cancel orders.</span><span class="card-count">4 endpoints →</span></a>
+<a class="card" href="docs/webhooks/"><span class="card-group">Integrations</span><span class="card-title">Webhooks</span><span class="card-text">Subscribe to inventory events delivered over HTTPS.</span><span class="card-count">3 endpoints →</span></a>
+</div>
+</section>
+</main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><p>Documentación ficticia creada para pruebas de QA de IonMind Sentinel. No corresponde a ningún servicio real.</p></div></footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

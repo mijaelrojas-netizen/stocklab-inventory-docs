@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhooks - Stocklab Inventory API</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Stocklab changelog" href="../../changelog/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span class="brand-name">Stocklab</span><span class="brand-sub">Inventory API</span></a>
+  <span class="version-pill">v3</span>
+  <nav class="topnav" aria-label="Top">
+    <a href="../../index.html">Docs</a>
+    <a href="../../changelog/">Changelog</a>
+    <a class="menu-link" href="#sidebar">Menu</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav aria-label="Documentation">
+<p class="nav-group">Getting started</p><ul>
+<li><a href="../../index.html#introduction">Introduction</a></li>
+<li><a href="../../index.html#authentication">Authentication</a></li>
+<li><a href="../../index.html#pagination">Pagination</a></li>
+<li><a href="../../index.html#errors">Errors</a></li>
+<li><a href="../../index.html#rate-limits">Rate limits</a></li>
+<li><a href="../../index.html#versioning">Versioning</a></li>
+<li><a href="../../changelog/">Changelog</a></li></ul>
+<p class="nav-group">Catalog</p><ul>
+<li><a href="../../docs/products/">Products</a></li>
+<li><a href="../../docs/categories/">Categories</a></li>
+</ul>
+<p class="nav-group">Locations</p><ul>
+<li><a href="../../docs/warehouses/">Warehouses</a></li>
+</ul>
+<p class="nav-group">Stock</p><ul>
+<li><a href="../../docs/stock-movements/">Stock movements</a></li>
+<li><a href="../../docs/inventory-counts/">Inventory counts</a></li>
+</ul>
+<p class="nav-group">Procurement</p><ul>
+<li><a href="../../docs/suppliers/">Suppliers</a></li>
+<li><a href="../../docs/purchase-orders/">Purchase orders</a></li>
+</ul>
+<p class="nav-group">Integrations</p><ul>
+<li><a class="active" href="../../docs/webhooks/">Webhooks</a><ul class="nav-endpoints">
+<li><a href="#create-webhook"><span class="dot dot-post">POST</span>Create a webhook subscription</a></li>
+<li><a href="#list-webhooks"><span class="dot dot-get">GET</span>List webhook subscriptions</a></li>
+<li><a href="#delete-webhook"><span class="dot dot-delete">DELETE</span>Delete a webhook subscription</a></li>
+<li><a href="#event-types"><span class="dot">REF</span>Event types</a></li>
+</ul></li>
+</ul>
+</nav></aside>
+<main class="content">
+<div class="page-head">
+<p class="eyebrow">Integrations</p>
+<h1>Webhooks</h1>
+<p class="lead">Subscribe to inventory events delivered over HTTPS. All endpoints are relative to <code>https://stocklab.example/api/v3</code> and require a bearer token (see <a href="../../index.html#authentication">Authentication</a>).</p>
+</div>
+<div class="summary-box"><p class="summary-title">Endpoints</p><ul class="endpoint-list">
+<li><a href="#create-webhook"><span class="method method-post">POST</span> <code>/api/v3/webhooks</code></a></li>
+<li><a href="#list-webhooks"><span class="method method-get">GET</span> <code>/api/v3/webhooks</code></a></li>
+<li><a href="#delete-webhook"><span class="method method-delete">DELETE</span> <code>/api/v3/webhooks/{webhook_id}</code></a></li>
+</ul></div>
+<section class="endpoint" id="create-webhook">
+<h2 class="ep-title"><a class="anchor" href="#create-webhook">Create a webhook subscription</a></h2>
+<p class="ep-sig"><span class="method method-post">POST</span> <code class="ep-path">/api/v3/webhooks</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Subscribes an HTTPS endpoint to one or more <a href="#event-types">event types</a>. The response includes a signing secret, shown only once.</p>
+
+
+
+<h4>Body parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">url</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>HTTPS URL that receives events.</td></tr>
+<tr><td><code class="pname">events</code></td><td class="ptype">array of strings</td><td><span class="req">required</span></td><td>Event types to subscribe to, or <code>["*"]</code> for all.</td></tr>
+<tr><td><code class="pname">description</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Internal note.</td></tr>
+</tbody></table></div>
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">422</span></td><td><code>validation_failed</code> — the URL is not HTTPS or an event type is unknown.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X POST &quot;https://stocklab.example/api/v3/webhooks&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;url&quot;: &quot;https://erp.tienda-norte.example/hooks/stocklab&quot;,
+    &quot;events&quot;: [
+      &quot;stock.below_threshold&quot;,
+      &quot;purchase_order.received&quot;
+    ]
+  }&#x27;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">201 Created</span></div><pre><code>{
+  &quot;id&quot;: &quot;wh_sub_5Tx&quot;,
+  &quot;url&quot;: &quot;https://erp.tienda-norte.example/hooks/stocklab&quot;,
+  &quot;events&quot;: [
+    &quot;stock.below_threshold&quot;,
+    &quot;purchase_order.received&quot;
+  ],
+  &quot;secret&quot;: &quot;whsec_2f9c…&quot;,
+  &quot;active&quot;: true
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="list-webhooks">
+<h2 class="ep-title"><a class="anchor" href="#list-webhooks">List webhook subscriptions</a></h2>
+<p class="ep-sig"><span class="method method-get">GET</span> <code class="ep-path">/api/v3/webhooks</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Lists your webhook subscriptions. Secrets are never returned here.</p>
+
+
+<h4>Query parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">limit</code></td><td class="ptype">integer</td><td><span class="opt">optional</span></td><td>Number of items to return, 1–100. Default <code>25</code>.</td></tr>
+<tr><td><code class="pname">starting_after</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Cursor: the <code>next_cursor</code> value from the previous page.</td></tr>
+</tbody></table></div>
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl &quot;https://stocklab.example/api/v3/webhooks&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;wh_sub_5Tx&quot;,
+      &quot;url&quot;: &quot;https://erp.tienda-norte.example/hooks/stocklab&quot;,
+      &quot;events&quot;: [
+        &quot;stock.below_threshold&quot;
+      ],
+      &quot;active&quot;: true
+    }
+  ],
+  &quot;has_more&quot;: false,
+  &quot;next_cursor&quot;: null
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="delete-webhook">
+<h2 class="ep-title"><a class="anchor" href="#delete-webhook">Delete a webhook subscription</a></h2>
+<p class="ep-sig"><span class="method method-delete">DELETE</span> <code class="ep-path">/api/v3/webhooks/{webhook_id}</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Deletes a subscription. Events already queued are still delivered.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">webhook_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Subscription identifier, e.g. <code>wh_sub_5Tx</code>.</td></tr>
+</tbody></table></div>
+
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no webhook subscription with that identifier.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X DELETE &quot;https://stocklab.example/api/v3/webhooks/wh_sub_5Tx&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;wh_sub_5Tx&quot;,
+  &quot;deleted&quot;: true
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="event-types">
+<h2 class="ep-title"><a class="anchor" href="#event-types">Event types</a></h2>
+<p>Each delivery is a <code>POST</code> to your URL with a JSON body and a <code>Stocklab-Signature</code> header: an HMAC-SHA256 of the raw body using your subscription secret. Respond with any <code>2xx</code> within 10 seconds; failed deliveries are retried with exponential backoff for up to 3 days.</p>
+<div class="table-wrap"><table class="params"><thead><tr><th>Event</th><th>Sent when</th></tr></thead><tbody>
+<tr><td><code>product.created</code></td><td>A product was created.</td></tr>
+<tr><td><code>product.updated</code></td><td>A product was updated or replaced.</td></tr>
+<tr><td><code>product.archived</code></td><td>A product was archived.</td></tr>
+<tr><td><code>stock.movement_created</code></td><td>Any stock movement or adjustment was recorded.</td></tr>
+<tr><td><code>stock.below_threshold</code></td><td>Available stock of a SKU dropped to or below its <code>reorder_point</code> in a warehouse.</td></tr>
+<tr><td><code>inventory_count.completed</code></td><td>An inventory count was completed.</td></tr>
+<tr><td><code>purchase_order.created</code></td><td>A purchase order was created.</td></tr>
+<tr><td><code>purchase_order.received</code></td><td>Goods were received against a purchase order.</td></tr>
+<tr><td><code>purchase_order.cancelled</code></td><td>A purchase order was cancelled.</td></tr>
+</tbody></table></div>
+<div class="code-block narrow"><div class="code-title"><span>Example payload</span><span class="lang">json</span></div><pre><code>{
+  &quot;id&quot;: &quot;evt_4Lm9&quot;,
+  &quot;type&quot;: &quot;stock.below_threshold&quot;,
+  &quot;created_at&quot;: &quot;2026-12-06T08:00:00Z&quot;,
+  &quot;data&quot;: {
+    &quot;sku&quot;: &quot;SKU-1042&quot;,
+    &quot;warehouse_id&quot;: &quot;wh_lis01&quot;,
+    &quot;available&quot;: 28,
+    &quot;reorder_point&quot;: 40
+  }
+}</code></pre></div>
+</section>
+</main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><p>Documentación ficticia creada para pruebas de QA de IonMind Sentinel. No corresponde a ningún servicio real.</p></div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

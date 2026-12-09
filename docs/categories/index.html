@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categories - Stocklab Inventory API</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Stocklab changelog" href="../../changelog/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span class="brand-name">Stocklab</span><span class="brand-sub">Inventory API</span></a>
+  <span class="version-pill">v3</span>
+  <nav class="topnav" aria-label="Top">
+    <a href="../../index.html">Docs</a>
+    <a href="../../changelog/">Changelog</a>
+    <a class="menu-link" href="#sidebar">Menu</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav aria-label="Documentation">
+<p class="nav-group">Getting started</p><ul>
+<li><a href="../../index.html#introduction">Introduction</a></li>
+<li><a href="../../index.html#authentication">Authentication</a></li>
+<li><a href="../../index.html#pagination">Pagination</a></li>
+<li><a href="../../index.html#errors">Errors</a></li>
+<li><a href="../../index.html#rate-limits">Rate limits</a></li>
+<li><a href="../../index.html#versioning">Versioning</a></li>
+<li><a href="../../changelog/">Changelog</a></li></ul>
+<p class="nav-group">Catalog</p><ul>
+<li><a href="../../docs/products/">Products</a></li>
+<li><a class="active" href="../../docs/categories/">Categories</a><ul class="nav-endpoints">
+<li><a href="#list-categories"><span class="dot dot-get">GET</span>List categories</a></li>
+<li><a href="#create-category"><span class="dot dot-post">POST</span>Create a category</a></li>
+<li><a href="#retrieve-category"><span class="dot dot-get">GET</span>Retrieve a category</a></li>
+</ul></li>
+</ul>
+<p class="nav-group">Locations</p><ul>
+<li><a href="../../docs/warehouses/">Warehouses</a></li>
+</ul>
+<p class="nav-group">Stock</p><ul>
+<li><a href="../../docs/stock-movements/">Stock movements</a></li>
+<li><a href="../../docs/inventory-counts/">Inventory counts</a></li>
+</ul>
+<p class="nav-group">Procurement</p><ul>
+<li><a href="../../docs/suppliers/">Suppliers</a></li>
+<li><a href="../../docs/purchase-orders/">Purchase orders</a></li>
+</ul>
+<p class="nav-group">Integrations</p><ul>
+<li><a href="../../docs/webhooks/">Webhooks</a></li>
+</ul>
+</nav></aside>
+<main class="content">
+<div class="page-head">
+<p class="eyebrow">Catalog</p>
+<h1>Categories</h1>
+<p class="lead">Organize products into a hierarchy of categories. All endpoints are relative to <code>https://stocklab.example/api/v3</code> and require a bearer token (see <a href="../../index.html#authentication">Authentication</a>).</p>
+</div>
+<div class="summary-box"><p class="summary-title">Endpoints</p><ul class="endpoint-list">
+<li><a href="#list-categories"><span class="method method-get">GET</span> <code>/api/v3/categories</code></a></li>
+<li><a href="#create-category"><span class="method method-post">POST</span> <code>/api/v3/categories</code></a></li>
+<li><a href="#retrieve-category"><span class="method method-get">GET</span> <code>/api/v3/categories/{category_id}</code></a></li>
+</ul></div>
+<section class="endpoint" id="list-categories">
+<h2 class="ep-title"><a class="anchor" href="#list-categories">List categories</a></h2>
+<p class="ep-sig"><span class="method method-get">GET</span> <code class="ep-path">/api/v3/categories</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Lists categories. Pass <code>parent_id</code> to walk the tree one level at a time.</p>
+
+
+<h4>Query parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">parent_id</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Return only children of this category. Omit for top-level categories.</td></tr>
+<tr><td><code class="pname">limit</code></td><td class="ptype">integer</td><td><span class="opt">optional</span></td><td>Number of items to return, 1–100. Default <code>25</code>.</td></tr>
+<tr><td><code class="pname">starting_after</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Cursor: the <code>next_cursor</code> value from the previous page.</td></tr>
+</tbody></table></div>
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">429</span></td><td><code>rate_limited</code> — too many requests; retry after <code>Retry-After</code> seconds.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl &quot;https://stocklab.example/api/v3/categories?parent_id=cat_hardware&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;cat_brackets&quot;,
+      &quot;name&quot;: &quot;Brackets&quot;,
+      &quot;slug&quot;: &quot;brackets&quot;,
+      &quot;parent_id&quot;: &quot;cat_hardware&quot;,
+      &quot;product_count&quot;: 18
+    }
+  ],
+  &quot;has_more&quot;: false,
+  &quot;next_cursor&quot;: null
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="create-category">
+<h2 class="ep-title"><a class="anchor" href="#create-category">Create a category</a></h2>
+<p class="ep-sig"><span class="method method-post">POST</span> <code class="ep-path">/api/v3/categories</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Creates a category, optionally nested under a parent. Trees can be up to 5 levels deep.</p>
+
+
+
+<h4>Body parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">name</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Display name.</td></tr>
+<tr><td><code class="pname">parent_id</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Parent category identifier.</td></tr>
+<tr><td><code class="pname">slug</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>URL-friendly name. Generated from <code>name</code> when omitted.</td></tr>
+</tbody></table></div>
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no parent category with that identifier.</td></tr>
+<tr><td><span class="status s4">422</span></td><td><code>validation_failed</code> — the tree would exceed 5 levels.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X POST &quot;https://stocklab.example/api/v3/categories&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;name&quot;: &quot;Brackets&quot;,
+    &quot;parent_id&quot;: &quot;cat_hardware&quot;
+  }&#x27;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">201 Created</span></div><pre><code>{
+  &quot;id&quot;: &quot;cat_brackets&quot;,
+  &quot;name&quot;: &quot;Brackets&quot;,
+  &quot;slug&quot;: &quot;brackets&quot;,
+  &quot;parent_id&quot;: &quot;cat_hardware&quot;,
+  &quot;product_count&quot;: 0
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="retrieve-category">
+<h2 class="ep-title"><a class="anchor" href="#retrieve-category">Retrieve a category</a></h2>
+<p class="ep-sig"><span class="method method-get">GET</span> <code class="ep-path">/api/v3/categories/{category_id}</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Retrieves a category and the path from the root of the tree.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">category_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Category identifier, e.g. <code>cat_brackets</code>.</td></tr>
+</tbody></table></div>
+
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no category with that identifier.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl &quot;https://stocklab.example/api/v3/categories/cat_brackets&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;cat_brackets&quot;,
+  &quot;name&quot;: &quot;Brackets&quot;,
+  &quot;slug&quot;: &quot;brackets&quot;,
+  &quot;parent_id&quot;: &quot;cat_hardware&quot;,
+  &quot;path&quot;: [
+    &quot;cat_hardware&quot;,
+    &quot;cat_brackets&quot;
+  ],
+  &quot;product_count&quot;: 18
+}</code></pre></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><p>Documentación ficticia creada para pruebas de QA de IonMind Sentinel. No corresponde a ningún servicio real.</p></div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

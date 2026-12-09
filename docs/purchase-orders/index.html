@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase orders - Stocklab Inventory API</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Stocklab changelog" href="../../changelog/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span class="brand-name">Stocklab</span><span class="brand-sub">Inventory API</span></a>
+  <span class="version-pill">v3</span>
+  <nav class="topnav" aria-label="Top">
+    <a href="../../index.html">Docs</a>
+    <a href="../../changelog/">Changelog</a>
+    <a class="menu-link" href="#sidebar">Menu</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav aria-label="Documentation">
+<p class="nav-group">Getting started</p><ul>
+<li><a href="../../index.html#introduction">Introduction</a></li>
+<li><a href="../../index.html#authentication">Authentication</a></li>
+<li><a href="../../index.html#pagination">Pagination</a></li>
+<li><a href="../../index.html#errors">Errors</a></li>
+<li><a href="../../index.html#rate-limits">Rate limits</a></li>
+<li><a href="../../index.html#versioning">Versioning</a></li>
+<li><a href="../../changelog/">Changelog</a></li></ul>
+<p class="nav-group">Catalog</p><ul>
+<li><a href="../../docs/products/">Products</a></li>
+<li><a href="../../docs/categories/">Categories</a></li>
+</ul>
+<p class="nav-group">Locations</p><ul>
+<li><a href="../../docs/warehouses/">Warehouses</a></li>
+</ul>
+<p class="nav-group">Stock</p><ul>
+<li><a href="../../docs/stock-movements/">Stock movements</a></li>
+<li><a href="../../docs/inventory-counts/">Inventory counts</a></li>
+</ul>
+<p class="nav-group">Procurement</p><ul>
+<li><a href="../../docs/suppliers/">Suppliers</a></li>
+<li><a class="active" href="../../docs/purchase-orders/">Purchase orders</a><ul class="nav-endpoints">
+<li><a href="#create-po"><span class="dot dot-post">POST</span>Create a purchase order</a></li>
+<li><a href="#retrieve-po"><span class="dot dot-get">GET</span>Retrieve a purchase order</a></li>
+<li><a href="#receive-po"><span class="dot dot-post">POST</span>Receive a purchase order</a></li>
+<li><a href="#cancel-po"><span class="dot dot-post">POST</span>Cancel a purchase order</a></li>
+</ul></li>
+</ul>
+<p class="nav-group">Integrations</p><ul>
+<li><a href="../../docs/webhooks/">Webhooks</a></li>
+</ul>
+</nav></aside>
+<main class="content">
+<div class="page-head">
+<p class="eyebrow">Procurement</p>
+<h1>Purchase orders</h1>
+<p class="lead">Order from suppliers, receive goods, cancel orders. All endpoints are relative to <code>https://stocklab.example/api/v3</code> and require a bearer token (see <a href="../../index.html#authentication">Authentication</a>).</p>
+</div>
+<div class="summary-box"><p class="summary-title">Endpoints</p><ul class="endpoint-list">
+<li><a href="#create-po"><span class="method method-post">POST</span> <code>/api/v3/purchase-orders</code></a></li>
+<li><a href="#retrieve-po"><span class="method method-get">GET</span> <code>/api/v3/purchase-orders/{po_id}</code></a></li>
+<li><a href="#receive-po"><span class="method method-post">POST</span> <code>/api/v3/purchase-orders/{po_id}/receive</code></a></li>
+<li><a href="#cancel-po"><span class="method method-post">POST</span> <code>/api/v3/purchase-orders/{po_id}/cancel</code></a></li>
+</ul></div>
+<section class="endpoint" id="create-po">
+<h2 class="ep-title"><a class="anchor" href="#create-po">Create a purchase order</a></h2>
+<p class="ep-sig"><span class="method method-post">POST</span> <code class="ep-path">/api/v3/purchase-orders</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Creates a purchase order in <code>open</code> status. The supplier is notified by email.</p>
+
+
+
+<h4>Body parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">supplier_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Supplier to order from.</td></tr>
+<tr><td><code class="pname">warehouse_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Warehouse that will receive the goods.</td></tr>
+<tr><td><code class="pname">lines</code></td><td class="ptype">array of objects</td><td><span class="req">required</span></td><td>Each item: <code>sku</code>, <code>quantity</code>, <code>unit_cost</code>.</td></tr>
+<tr><td><code class="pname">expected_at</code></td><td class="ptype">string (date)</td><td><span class="opt">optional</span></td><td>Expected delivery date. Defaults to today plus the supplier's <code>lead_time_days</code>.</td></tr>
+</tbody></table></div>
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no supplier, warehouse or product with that identifier.</td></tr>
+<tr><td><span class="status s4">422</span></td><td><code>validation_failed</code> — <code>lines</code> is empty or a quantity is not positive.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X POST &quot;https://stocklab.example/api/v3/purchase-orders&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;supplier_id&quot;: &quot;sup_7Hq2&quot;,
+    &quot;warehouse_id&quot;: &quot;wh_lis01&quot;,
+    &quot;lines&quot;: [
+      {
+        &quot;sku&quot;: &quot;SKU-1042&quot;,
+        &quot;quantity&quot;: 200,
+        &quot;unit_cost&quot;: 4.1
+      }
+    ]
+  }&#x27;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">201 Created</span></div><pre><code>{
+  &quot;id&quot;: &quot;po_31F8&quot;,
+  &quot;status&quot;: &quot;open&quot;,
+  &quot;supplier_id&quot;: &quot;sup_7Hq2&quot;,
+  &quot;warehouse_id&quot;: &quot;wh_lis01&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;sku&quot;: &quot;SKU-1042&quot;,
+      &quot;quantity&quot;: 200,
+      &quot;received&quot;: 0,
+      &quot;unit_cost&quot;: 4.1
+    }
+  ],
+  &quot;expected_at&quot;: &quot;2026-12-16&quot;
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="retrieve-po">
+<h2 class="ep-title"><a class="anchor" href="#retrieve-po">Retrieve a purchase order</a></h2>
+<p class="ep-sig"><span class="method method-get">GET</span> <code class="ep-path">/api/v3/purchase-orders/{po_id}</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Retrieves a purchase order with received quantities per line.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">po_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Purchase order identifier, e.g. <code>po_31F8</code>.</td></tr>
+</tbody></table></div>
+
+
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no purchase order with that identifier.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl &quot;https://stocklab.example/api/v3/purchase-orders/po_31F8&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;po_31F8&quot;,
+  &quot;status&quot;: &quot;partially_received&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;sku&quot;: &quot;SKU-1042&quot;,
+      &quot;quantity&quot;: 200,
+      &quot;received&quot;: 150
+    }
+  ]
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="receive-po">
+<h2 class="ep-title"><a class="anchor" href="#receive-po">Receive a purchase order</a></h2>
+<p class="ep-sig"><span class="method method-post">POST</span> <code class="ep-path">/api/v3/purchase-orders/{po_id}/receive</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Records goods received. Creates an inbound stock movement per line. When every line is fully received, the status becomes <code>received</code>.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">po_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Purchase order identifier, e.g. <code>po_31F8</code>.</td></tr>
+</tbody></table></div>
+
+<h4>Body parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">lines</code></td><td class="ptype">array of objects</td><td><span class="req">required</span></td><td>Each item: <code>sku</code> and <code>quantity</code> received now.</td></tr>
+<tr><td><code class="pname">bin_id</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Put-away bin. Defaults to the warehouse receiving zone.</td></tr>
+</tbody></table></div>
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no purchase order with that identifier.</td></tr>
+<tr><td><span class="status s4">409</span></td><td><code>conflict</code> — the order is cancelled or already received.</td></tr>
+<tr><td><span class="status s4">422</span></td><td><code>validation_failed</code> — a received quantity exceeds what is still pending.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X POST &quot;https://stocklab.example/api/v3/purchase-orders/po_31F8/receive&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;lines&quot;: [
+      {
+        &quot;sku&quot;: &quot;SKU-1042&quot;,
+        &quot;quantity&quot;: 150
+      }
+    ]
+  }&#x27;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;po_31F8&quot;,
+  &quot;status&quot;: &quot;partially_received&quot;,
+  &quot;movement_ids&quot;: [
+    &quot;mv_A1c3&quot;
+  ]
+}</code></pre></div>
+</div>
+</div>
+</section>
+<section class="endpoint" id="cancel-po">
+<h2 class="ep-title"><a class="anchor" href="#cancel-po">Cancel a purchase order</a></h2>
+<p class="ep-sig"><span class="method method-post">POST</span> <code class="ep-path">/api/v3/purchase-orders/{po_id}/cancel</code></p>
+<div class="ep-grid">
+<div class="ep-doc">
+<p>Cancels an open purchase order. Orders with received goods cannot be cancelled.</p>
+
+<h4>Path parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">po_id</code></td><td class="ptype">string</td><td><span class="req">required</span></td><td>Purchase order identifier, e.g. <code>po_31F8</code>.</td></tr>
+</tbody></table></div>
+
+<h4>Body parameters</h4>
+<div class="table-wrap"><table class="params"><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code class="pname">reason</code></td><td class="ptype">string</td><td><span class="opt">optional</span></td><td>Shown to the supplier in the cancellation email.</td></tr>
+</tbody></table></div>
+<h4>Errors</h4>
+<div class="table-wrap"><table class="errors"><thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="status s4">401</span></td><td><code>unauthorized</code> — missing, expired or invalid access token.</td></tr>
+<tr><td><span class="status s4">404</span></td><td><code>not_found</code> — no purchase order with that identifier.</td></tr>
+<tr><td><span class="status s4">409</span></td><td><code>conflict</code> — the order already has received goods.</td></tr>
+</tbody></table></div>
+</div>
+<div class="ep-code">
+<div class="code-block"><div class="code-title"><span>Request</span><span class="lang">curl</span></div><pre><code>curl -X POST &quot;https://stocklab.example/api/v3/purchase-orders/po_31F8/cancel&quot; \
+  -H &quot;Authorization: Bearer $STOCKLAB_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;reason&quot;: &quot;Duplicate order&quot;
+  }&#x27;</code></pre></div>
+<div class="code-block"><div class="code-title"><span>Response</span><span class="lang">200 OK</span></div><pre><code>{
+  &quot;id&quot;: &quot;po_31F8&quot;,
+  &quot;status&quot;: &quot;cancelled&quot;,
+  &quot;cancelled_at&quot;: &quot;2026-12-05T16:20:00Z&quot;
+}</code></pre></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d6e6e"/><path d="M8 11.5 16 7l8 4.5-8 4.5z" fill="#7ee0d2"/><path d="M8 16.5l8 4.5 8-4.5" fill="none" stroke="#c9f4ee" stroke-width="2" stroke-linejoin="round"/><path d="M8 21l8 4.5 8-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><p>Documentación ficticia creada para pruebas de QA de IonMind Sentinel. No corresponde a ningún servicio real.</p></div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>
